@@ -850,6 +850,8 @@
     $("mk-chart-title").textContent = mk.name + " · " + fmtLevel(mk, mk.last);
     $("mk-chart-what").textContent = mk.what.charAt(0).toUpperCase() + mk.what.slice(1) + ". Daily closes; drag to scroll, pinch or scroll to zoom.";
     if (!window.LightweightCharts) { $("mk-chart").replaceChildren(el("p", "sf-sub", "The chart couldn't load. Try refreshing the page.")); return; }
+    // Build the chart only once its page (Market recap) is opened: it's the slowest thing on the site.
+    if (!lwc && $("mk-chart").closest(".sf-page").hidden) return;
     if (!lwc) {
       lwc = LightweightCharts.createChart($("mk-chart"), {
         autoSize: true,
@@ -970,11 +972,16 @@
     more.textContent = "Show more stories (" + left + " more)";
   }
 
-  // Live scrolling prices: free TradingView ticker-tape widget, loaded once.
+  // Live scrolling prices: free TradingView ticker-tape widget, loaded once, after the page itself has loaded.
   var tapeDone = false;
   function renderTape() {
     if (tapeDone) return;
     tapeDone = true;
+    var later = function (f) { (window.requestIdleCallback || function (g) { setTimeout(g, 300); })(f, { timeout: 2500 }); };
+    if (document.readyState === "complete") later(addTape);
+    else window.addEventListener("load", function () { later(addTape); });
+  }
+  function addTape() {
     var wrap = el("div", "tradingview-widget-container"), sc = document.createElement("script");
     sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js";
     sc.async = true;
@@ -1496,6 +1503,7 @@
       var hash = location.hash || "", m = /^#\/([\w-]+)$/.exec(hash);
       if (m && m[1] === "home") m[1] = "today";    // Home is the old Today page
       if (m && (m[1] === "money" || m[1] === "import")) return { page: "today", el: $("import") };   // old My money link -> Import my trades
+      if (m && m[1] === "terms") return { page: "privacy", el: $("terms") };
       if (m && pages.some(function (p) { return p.dataset.page === m[1]; })) return { page: m[1] };
       var el = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
       var host = el && el.closest(".sf-page");
@@ -1512,7 +1520,7 @@
       var page = pages.filter(function (p) { return p.dataset.page === t.page; })[0];
       if (state && state.forecast) {
         if (t.page === "forecasts") { lastW = $("range-chart").clientWidth; renderChart(state.forecast, true); }
-        if (t.page === "recap" && lwc) lwc.timeScale().fitContent();
+        if (t.page === "recap") { if (lwc) lwc.timeScale().fitContent(); else renderMkChart(); }
         if (!booting) animatePage(page);
       }
       booting = false;

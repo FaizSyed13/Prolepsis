@@ -72,6 +72,13 @@ range coverage ~79.75% vs an 80% target. The site says this openly. Keep it that
 - **Website:** one page with menu pages (Home with Import my trades at the top, Market recap, Forecasts, News, Track record,
   How to read), hash routes `#/home` (data-page "today"), `#/money` and `#/import` (jump to Import my trades), `#/recap` etc. Living sky background (`web/sky.js`: visitor's time of day from their clock = dawn/day/dusk/night; optional "Show my weather" = browser location rounded to ~10 km -> Open-Meteo, free, no key, cached 30 min; clear/cloudy/rain/storm/snow; test with `?sky=night-rain`; still when reduced motion). Dark "Navy + Cream + Coral" palette, 60/30/10 rule: navy base, cream text, coral accent on buttons, emerald up / crimson down / sky-blue series (owner's choice 2026-11-26; earlier Luxe gold, Catppuccin Mocha; light Beat & Drop rejected), Newsreader (headings) + IBM Plex Sans (text) fonts like Beat & Drop, rounded corners, a cat cursor buddy and hearts.
 
+- **Launch basics (2026-12-05):** Privacy + Terms page (data-page "privacy", `#/privacy`, `#/terms`, footer links; keep it
+  true if you add any tracking, cookies or outside service), share preview tags + `web/og-image.png` (1200x630),
+  `robots.txt` + `sitemap.xml` written by `build_site.py`, custom `web/404.html` (absolute `/Prolepsis/` paths).
+  Speed: scripts use `defer`, Google Fonts load non-blocking, the Market recap chart is built only when that page opens,
+  the TradingView ticker and sky clouds/canvas start after page load, and the sky canvas stops redrawing when nothing moves.
+  Lighthouse (mobile): accessibility, best practices and SEO 100; performance ~40-55 -> ~52-66.
+
 Setup for development: `python -m venv .venv` then `.venv\Scripts\python -m pip install -r requirements.txt`.
 
 ## Rules for changing the model

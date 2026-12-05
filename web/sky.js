@@ -40,6 +40,7 @@
 
   // ---------- clouds: soft blobs shaped by an SVG noise filter (#sky-cloud-filter in index.html) ----------
   function makeClouds(n, opts) {
+    if (!ready) { pendingClouds = [n, opts]; return; }
     cloudsEl.replaceChildren();
     for (var i = 0; i < n; i++) {
       var c = document.createElement("div");
@@ -112,13 +113,26 @@
       }
     }
     ctx.globalAlpha = 1;
-    if (!still && !document.hidden) raf = requestAnimationFrame(draw);
+    if (!still && !document.hidden && moving()) raf = requestAnimationFrame(draw);
   }
+  // Only keep redrawing when something moves (stars twinkle, rain/snow fall, storms flash).
+  function moving() { return stars.length > 0 || parts.length > 0 || cur.wx === "storm"; }
   function startFx() {
+    if (!ready) { pending = true; return; }
     cancelAnimationFrame(raf); lastT = 0;
     size(); seed();
     raf = requestAnimationFrame(draw);
   }
+  // Clouds and canvas effects wait until the page itself has loaded, so they don't slow the first view.
+  var ready = document.readyState === "complete", pending = false, pendingClouds = null;
+  function whenLoaded() {
+    ready = true;
+    if (pendingClouds) { makeClouds(pendingClouds[0], pendingClouds[1]); pendingClouds = null; }
+    if (pending) { pending = false; startFx(); }
+  }
+  if (!ready) window.addEventListener("load", function () {
+    (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(whenLoaded, { timeout: 1500 });
+  });
 
   // ---------- apply a scene ----------
   function apply(time, wx, live) {
@@ -191,5 +205,5 @@
   }
   var rt = 0;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(startFx, 200); });
-  document.addEventListener("visibilitychange", function () { if (!document.hidden && !still) { cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(draw); } });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && !still && ready) { cancelAnimationFrame(raf); lastT = 0; raf = requestAnimationFrame(draw); } });
 })();

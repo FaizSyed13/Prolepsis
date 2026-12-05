@@ -1,0 +1,38 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Prolepsis</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1b2d">
+<link rel="icon" type="image/svg+xml" href="/Prolepsis/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<link rel="stylesheet" href="/Prolepsis/style.css">
+<style>
+  .nf { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; text-align: center; }
+  .nf-box { max-width: 460px; }
+  .nf-cat { width: 150px; height: auto; animation: nf-peek 2.4s ease-in-out infinite; }
+  @keyframes nf-peek { 0%, 100% { transform: translateY(6px); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { .nf-cat { animation: none; } }
+  .nf .nf-code { font-family: var(--serif, "Newsreader", serif); font-size: 64px; font-weight: 600; margin: 14px 0 0; line-height: 1; color: var(--mauve); }
+  .nf h1 { font-family: var(--serif, "Newsreader", serif); font-weight: 600; font-size: 28px; margin: 10px 0 8px; }
+  .nf p { color: var(--muted); line-height: 1.55; margin: 0 0 22px; }
+  .nf-btn { display: inline-block; padding: 11px 24px; border-radius: 999px; background: var(--mauve); color: #0f1b2d; font-weight: 600; text-decoration: none; }
+  .nf-btn:hover { filter: brightness(1.08); }
+  .nf-btn:focus-visible { outline: 3px solid var(--lavender); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main class="nf">
+  <div class="nf-box">
+    <img class="nf-cat" src="/Prolepsis/logo.svg" alt="" width="150" height="128">
+    <p class="nf-code" aria-hidden="true">404</p>
+    <h1>The cat looked everywhere</h1>
+    <p>…but this page isn't here. It may have moved, or the link has a typo.</p>
+    <a class="nf-btn" href="/Prolepsis/">Back to Prolepsis</a>
+  </div>
+</main>
+</body>
+</html>
